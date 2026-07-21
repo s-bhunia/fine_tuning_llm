@@ -1,5 +1,5 @@
-/model
+# Ignore entire model directory and large files
+/model/
+*.gguf
+*.bin
 .model
-santanu_qwen-q4_k_m (1).gguf
-/santanu_qwen-q4_k_m (1).gguf
-*/santanu_qwen-q4_k_m (1).gguf
