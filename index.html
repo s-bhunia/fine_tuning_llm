@@ -1,0 +1,440 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Santanu's Neural Engine</title>
+    <style>
+      /* Neo-Brutalist Palette & Reset */
+      :root {
+        --bg: #f4f0ea;
+        --card: #ffffff;
+        --border: #111111;
+        --primary: #ff3366; /* Hot Pink */
+        --secondary: #00e5ff; /* Electric Cyan */
+        --accent: #ffd500; /* Warning Yellow */
+        --text: #111111;
+        --shadow: 8px 8px 0px var(--border);
+        --shadow-hover: 4px 4px 0px var(--border);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        font-family:
+          "Space Grotesk", "Courier New", monospace; /* Mechanical/Retro feel */
+      }
+
+      body {
+        background-color: var(--bg);
+        background-image: radial-gradient(var(--border) 1px, transparent 0);
+        background-size: 24px 24px; /* Blueprint dot grid */
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 20px;
+      }
+
+      .mainframe {
+        width: 100%;
+        max-width: 900px;
+        background: var(--card);
+        border: 4px solid var(--border);
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+        position: relative;
+      }
+
+      /* Warning Tape Header */
+      .header {
+        background: var(--accent);
+        border-bottom: 4px solid var(--border);
+        padding: 16px 24px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-image: repeating-linear-gradient(
+          45deg,
+          transparent,
+          transparent 15px,
+          rgba(0, 0, 0, 0.1) 15px,
+          rgba(0, 0, 0, 0.1) 30px
+        );
+      }
+
+      .title {
+        font-size: 1.8rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+      }
+
+      .status-badge {
+        background: var(--card);
+        border: 3px solid var(--border);
+        padding: 6px 14px;
+        font-weight: 800;
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        box-shadow: 3px 3px 0px var(--border);
+      }
+
+      .status-badge.streaming {
+        background: var(--secondary);
+      }
+      .status-badge.error {
+        background: var(--primary);
+        color: white;
+      }
+
+      .content {
+        padding: 30px;
+        display: flex;
+        flex-direction: column;
+        gap: 24px;
+      }
+
+      .input-group {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      label {
+        font-size: 1rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        display: flex;
+        justify-content: space-between;
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 4px;
+      }
+
+      textarea,
+      input[type="number"] {
+        width: 100%;
+        background: #fdfdfd;
+        border: 3px solid var(--border);
+        padding: 14px;
+        color: var(--text);
+        font-size: 1rem;
+        font-weight: 600;
+        outline: none;
+        transition: box-shadow 0.1s;
+      }
+
+      textarea:focus,
+      input[type="number"]:focus {
+        background: #fff;
+        box-shadow: inset 4px 4px 0px rgba(0, 0, 0, 0.1);
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 120px;
+      }
+
+      .controls-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        background: var(--bg);
+        border: 3px solid var(--border);
+        padding: 20px;
+        box-shadow: inset 4px 4px 0px rgba(0, 0, 0, 0.05);
+      }
+
+      /* Brutalist Slider */
+      .slider-container {
+        display: flex;
+        align-items: center;
+        height: 40px;
+      }
+
+      input[type="range"] {
+        -webkit-appearance: none;
+        width: 100%;
+        background: transparent;
+        border: 3px solid var(--border);
+        height: 20px;
+        outline: none;
+      }
+
+      input[type="range"]::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        height: 30px;
+        width: 20px;
+        background: var(--primary);
+        border: 3px solid var(--border);
+        cursor: pointer;
+      }
+
+      .error-msg {
+        color: var(--primary);
+        font-weight: 800;
+        font-size: 0.85rem;
+        text-transform: uppercase;
+        display: none;
+        margin-top: -5px;
+      }
+
+      .invalid .error-msg {
+        display: block;
+      }
+      .invalid textarea,
+      .invalid input {
+        border-color: var(--primary);
+        background: #ffe5e5;
+      }
+
+      /* Action Button */
+      button {
+        background: var(--primary);
+        color: white;
+        border: 4px solid var(--border);
+        padding: 16px 24px;
+        font-size: 1.2rem;
+        font-weight: 900;
+        text-transform: uppercase;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+        transition: all 0.1s ease;
+        position: relative;
+      }
+
+      button:hover {
+        background: #ff1a53;
+        transform: translate(-2px, -2px);
+        box-shadow: 10px 10px 0px var(--border);
+      }
+
+      button:active {
+        transform: translate(8px, 8px);
+        box-shadow: 0px 0px 0px var(--border);
+      }
+
+      button:disabled {
+        background: #ccc;
+        color: #666;
+        cursor: not-allowed;
+        transform: translate(8px, 8px);
+        box-shadow: 0px 0px 0px var(--border);
+      }
+
+      /* Output Terminal */
+      .output-section {
+        margin-top: 10px;
+      }
+
+      .output-box {
+        width: 100%;
+        min-height: 200px;
+        max-height: 400px;
+        background: var(--border);
+        color: #00ff41; /* Terminal green */
+        border: 4px solid var(--border);
+        padding: 20px;
+        font-family: "Consolas", monospace;
+        font-size: 1.05rem;
+        line-height: 1.6;
+        white-space: pre-wrap;
+        word-break: break-word;
+        overflow-y: auto;
+        box-shadow: 6px 6px 0px rgba(0, 0, 0, 0.2);
+      }
+
+      /* Blocky Cursor Effect */
+      .output-box.streaming::after {
+        content: "█";
+        display: inline-block;
+        color: var(--primary);
+        animation: blink 0.5s steps(2, start) infinite;
+        margin-left: 4px;
+      }
+
+      @keyframes blink {
+        to {
+          visibility: hidden;
+        }
+      }
+
+      @media (max-width: 768px) {
+        .controls-grid {
+          grid-template-columns: 1fr;
+        }
+        .mainframe {
+          border-width: 3px;
+        }
+        button {
+          font-size: 1rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="mainframe">
+      <div class="header">
+        <div class="title">SANTANU'S AI_ENGINE // V1.0</div>
+        <div id="statusBadge" class="status-badge">AWAITING INPUT</div>
+      </div>
+
+      <div class="content">
+        <!-- Prompt -->
+        <div class="input-group" id="promptGroup">
+          <label for="prompt">System Prompt</label>
+          <textarea id="prompt" placeholder="[ ENTER QUERY HERE ]"></textarea>
+          <span class="error-msg">⚠ REQUIRED: PROMPT CANNOT BE EMPTY</span>
+        </div>
+
+        <!-- Settings Panel -->
+        <div class="controls-grid">
+          <!-- Creativity Slider -->
+          <div class="input-group" id="tempGroup">
+            <label for="temperature">
+              CREATIVITY OVERRIDE
+              <span id="tempValue" style="color: var(--primary)">0.70</span>
+            </label>
+            <div class="slider-container">
+              <input
+                type="range"
+                id="temperature"
+                min="0"
+                max="1"
+                step="0.05"
+                value="0.7"
+              />
+            </div>
+          </div>
+
+          <!-- Token Limit -->
+          <div class="input-group" id="tokensGroup">
+            <label for="maxTokens">MAXIMUM TOKENS</label>
+            <input
+              type="number"
+              id="maxTokens"
+              value="256"
+              min="1"
+              max="2048"
+            />
+            <span class="error-msg">⚠ ERROR: RANGE MUST BE 1 - 2048</span>
+          </div>
+        </div>
+
+        <!-- Trigger -->
+        <button id="generateBtn">Initiate Sequence</button>
+
+        <!-- Terminal Output -->
+        <div class="output-section">
+          <label>TERMINAL READOUT</label>
+          <div id="output" class="output-box">
+            > System online. Ready for execution.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const promptInput = document.getElementById("prompt");
+      const tempInput = document.getElementById("temperature");
+      const tempValue = document.getElementById("tempValue");
+      const maxTokensInput = document.getElementById("maxTokens");
+      const generateBtn = document.getElementById("generateBtn");
+      const outputBox = document.getElementById("output");
+      const statusBadge = document.getElementById("statusBadge");
+
+      const promptGroup = document.getElementById("promptGroup");
+      const tokensGroup = document.getElementById("tokensGroup");
+
+      // Update Slider UI
+      tempInput.addEventListener("input", () => {
+        tempValue.textContent = parseFloat(tempInput.value).toFixed(2);
+      });
+
+      // Brutalist Validation
+      function validateInputs() {
+        let isValid = true;
+
+        if (!promptInput.value.trim()) {
+          promptGroup.classList.add("invalid");
+          isValid = false;
+        } else {
+          promptGroup.classList.remove("invalid");
+        }
+
+        const tokens = parseInt(maxTokensInput.value, 10);
+        if (isNaN(tokens) || tokens < 1 || tokens > 2048) {
+          tokensGroup.classList.add("invalid");
+          isValid = false;
+        } else {
+          tokensGroup.classList.remove("invalid");
+        }
+
+        return isValid;
+      }
+
+      // Stream Logic
+      generateBtn.addEventListener("click", async () => {
+        if (!validateInputs()) {
+          // Add a slight shake effect for invalid input
+          document.querySelector(".mainframe").style.transform =
+            "translateX(5px)";
+          setTimeout(
+            () =>
+              (document.querySelector(".mainframe").style.transform =
+                "translateX(0)"),
+            100,
+          );
+          return;
+        }
+
+        const prompt = promptInput.value.trim();
+        const temperature = parseFloat(tempInput.value);
+        const maxTokens = parseInt(maxTokensInput.value, 10);
+
+        // System active states
+        generateBtn.disabled = true;
+        generateBtn.textContent = "PROCESSING...";
+        outputBox.textContent = "> ";
+        outputBox.classList.add("streaming");
+        statusBadge.textContent = "STREAMING_DATA";
+        statusBadge.className = "status-badge streaming";
+
+        try {
+          const url = `http://127.0.0.1:8000/stream-chat?prompt=${encodeURIComponent(prompt)}&temperature=${temperature}&max_tokens=${maxTokens}`;
+          const response = await fetch(url);
+
+          if (!response.ok)
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+
+          const reader = response.body.getReader();
+          const decoder = new TextDecoder("utf-8");
+
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            const chunk = decoder.decode(value, { stream: true });
+            outputBox.textContent += chunk;
+            outputBox.scrollTop = outputBox.scrollHeight; // Force scroll to bottom
+          }
+
+          statusBadge.textContent = "TASK_COMPLETE";
+          statusBadge.className = "status-badge";
+        } catch (error) {
+          console.error("Core failure:", error);
+          outputBox.textContent = `\n> [FATAL ERROR]: ${error.message}\n> Verify backend server connection.`;
+          statusBadge.textContent = "SYSTEM_FAULT";
+          statusBadge.className = "status-badge error";
+        } finally {
+          generateBtn.disabled = false;
+          generateBtn.textContent = "INITIATE SEQUENCE";
+          outputBox.classList.remove("streaming");
+        }
+      });
+    </script>
+  </body>
+</html>
